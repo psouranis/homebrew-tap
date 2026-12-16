@@ -1,9 +1,9 @@
 class Harn < Formula
   desc "Profile manager for OpenCode harnesses, tools, MCP servers, and plugins"
   homepage "https://github.com/psouranis/harnesser"
-  version "0.0.1"
-  url "https://github.com/psouranis/harnesser/releases/download/v0.0.1/harn-x86_64-unknown-linux-musl.tar.gz"
-  sha256 "eb9a0388791d7b8eb7e30a90050e8bf7bb5284994edf760e639f11255d1d2db6"
+  version "0.1.0"
+  url "https://github.com/psouranis/harnesser/releases/download/v0.1.0/harn-x86_64-unknown-linux-musl.tar.gz"
+  sha256 "aecf829290bbd1ea19ed239ce5d43d6a3a4f9f063bfcb53b1429129acc8eaed8"
   license "MIT"
 
   depends_on :linux
