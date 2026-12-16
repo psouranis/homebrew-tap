@@ -1,0 +1,47 @@
+name: Bump formula
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update harn.rb from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release list -R psouranis/harnesser --limit 1 --json tagName --jq '.[0].tagName')
+          version=${tag#v}
+          base="https://github.com/psouranis/harnesser/releases/download/$tag"
+          sha=$(curl -fsSL "$base/harn-x86_64-unknown-linux-musl.tar.gz.sha256" | awk '{print $1}')
+          python3 - "$version" "$sha" <<'PY'
+          import pathlib, re, sys
+          version, sha = sys.argv[1], sys.argv[2]
+          path = pathlib.Path("Formula/harn.rb")
+          text = path.read_text()
+          text = re.sub(r'  version "[^"]+"', f'  version "{version}"', text)
+          text = re.sub(
+              r'  url "https://github\.com/psouranis/harnesser/releases/download/v[^"]+/harn-x86_64-unknown-linux-musl\.tar\.gz"',
+              f'  url "https://github.com/psouranis/harnesser/releases/download/v{version}/harn-x86_64-unknown-linux-musl.tar.gz"',
+              text,
+          )
+          text = re.sub(r'  sha256 "[0-9a-f]{64}"', f'  sha256 "{sha}"', text)
+          path.write_text(text)
+          PY
+          if git diff --quiet -- Formula/harn.rb; then
+            echo "already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/harn.rb
+          git commit -m "harn $version"
+          git push
